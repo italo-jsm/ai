@@ -560,3 +560,21 @@ réplicas e reinicializações.
 
 Para testar em localhost, abra o link do Telegram no navegador da mesma máquina
 em que o backend está rodando. Após o callback, repita sua pergunta para consultar o Finance.
+
+### Feature flags com Flagsmith
+
+Use uma instância própria do Flagsmith. Para ligar a integração, configure
+`FLAGSMITH_ENABLED=true`, `FLAGSMITH_FLAGS_URL` com o endpoint interno
+`http://flagsmith/api/v1/flags/` e `FLAGSMITH_ENVIRONMENT_KEY` com a chave do
+ambiente. Configure em `OLLAMA_ALLOWED_MODELS` as tags exatas dos modelos
+já instalados no Ollama, separadas por vírgulas.
+
+No painel, crie a flag `ollama_chat_model`, ative-a e salve a tag desejada.
+A aplicação consulta as flags a cada 30 segundos. Novas operações de chat
+e extração de memórias usam a tag escolhida sem reiniciar a aplicação.
+Se a flag estiver desativada, ausente ou fora da lista, vale
+`OLLAMA_CHAT_MODEL`. Uma falha de comunicação preserva o último snapshot
+recebido. Antes da primeira leitura bem-sucedida, vale o modelo padrão.
+
+O componente `FlagsmithFlags` também fornece leitura de toggles booleanos
+e valores remotos para outros recursos da aplicação.
