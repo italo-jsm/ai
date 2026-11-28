@@ -3,6 +3,7 @@ package com.italo.ai.flags;
 import org.springframework.ai.chat.client.ChatClientBuilderCustomizer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -23,7 +24,8 @@ class FlagsmithConfiguration {
     @Bean
     FlagsmithFlags flagsmithFlags(
             @Value("${app.flagsmith.flags-url}") String flagsUrl,
-            @Value("${app.flagsmith.environment-key}") String environmentKey) {
+            @Value("${app.flagsmith.environment-key}") String environmentKey,
+            ApplicationEventPublisher events) {
         if (flagsUrl.isBlank() || environmentKey.isBlank()) {
             throw new IllegalArgumentException("Flagsmith requires a flags URL and environment key");
         }
@@ -34,7 +36,7 @@ class FlagsmithConfiguration {
                 .baseUrl(flagsUrl)
                 .defaultHeader("X-Environment-Key", environmentKey)
                 .requestFactory(factory)
-                .build());
+                .build(), events);
     }
 
     @Bean

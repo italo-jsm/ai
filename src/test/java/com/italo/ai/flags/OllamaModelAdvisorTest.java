@@ -30,7 +30,7 @@ class OllamaModelAdvisorTest {
         server.expect(requestTo(url)).andRespond(withSuccess(flag(true, "unknown:latest"), MediaType.APPLICATION_JSON));
         server.expect(requestTo(url)).andRespond(withSuccess(flag(false, "second:latest"), MediaType.APPLICATION_JSON));
 
-        var flags = new FlagsmithFlags(http.build());
+        var flags = new FlagsmithFlags(http.build(), event -> {});
         var ollamaHttp = RestClient.builder();
         var ollama = MockRestServiceServer.bindTo(ollamaHttp).build();
         var chatUrl = "http://ollama.example/api/chat";

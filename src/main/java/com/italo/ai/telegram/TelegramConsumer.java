@@ -16,6 +16,8 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "app.telegram.enabled", havingValue = "true")
 public class TelegramConsumer {
 
+    static final String LISTENER_ID = "telegram-updates";
+
     private static final Logger log = LoggerFactory.getLogger(TelegramConsumer.class);
 
     private final ChatService chatService;
@@ -34,7 +36,8 @@ public class TelegramConsumer {
         this.finance = finance;
     }
 
-    @RabbitListener(queues = "${app.telegram.queue}", messageConverter = "telegramMessageConverter")
+    @RabbitListener(id = LISTENER_ID, queues = "${app.telegram.queue}", messageConverter = "telegramMessageConverter",
+            autoStartup = "#{!${app.flagsmith.enabled:false} && ${spring.rabbitmq.listener.${spring.rabbitmq.listener.type:simple}.auto-startup:true}}")
     public void consume(TelegramUpdate update) {
         var message = update.message();
         if (message == null || message.text() == null || message.text().isBlank()

@@ -578,3 +578,10 @@ recebido. Antes da primeira leitura bem-sucedida, vale o modelo padrão.
 
 O componente `FlagsmithFlags` também fornece leitura de toggles booleanos
 e valores remotos para outros recursos da aplicação.
+
+A flag booleana `telegram_consumer_enabled` liga e pausa o consumo da fila
+do Telegram. As mensagens pendentes ficam no RabbitMQ até a retomada.
+Quando o Flagsmith está configurado, o consumidor aguarda a primeira leitura
+bem-sucedida ao iniciar, para respeitar uma pausa já configurada no painel.
+Se a flag estiver ausente, vale a configuração de inicialização do listener.
+`TELEGRAM_CONSUMER_ENABLED=false` desabilita a integração do Telegram no deploy.
