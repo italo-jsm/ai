@@ -20,7 +20,7 @@ Requisitos: JDK 21, Docker com Compose, Ollama local para embeddings e um modelo
 
    O modelo `nomic-embed-text` gera os embeddings de 768 dimensoes para o pgvector.
    Para chat local, execute `ollama pull gpt-oss:20b` e depois
-   `ollama create high-context -f Modelfile.high-context`.
+   `ollama create gpt-high-context -f Modelfile.high-context`.
    Com chat na nuvem, o Ollama executa apenas embeddings.
    A aplicacao nao baixa modelos automaticamente.
 
@@ -44,7 +44,7 @@ Requisitos: JDK 21, Docker com Compose, Ollama local para embeddings e um modelo
 
    A aplicação não carrega `.env` automaticamente. Cada perfil exige somente
    suas próprias variáveis. `OLLAMA_CHAT_MODEL` altera o modelo local (padrão
-   `high-context:latest`, com 32.768 tokens de contexto). Sem perfil explícito, `./gradlew bootRun` usa Ollama.
+   `gpt-high-context:latest`, com 32.768 tokens de contexto). Sem perfil explícito, `./gradlew bootRun` usa Ollama.
    Ao ativar outros perfis de ambiente, inclua também o perfil do provedor.
 
 Por padrão, o Ollama é acessado em `http://localhost:11434`. O Spring AI inicializa sua tabela
@@ -563,11 +563,18 @@ em que o backend está rodando. Após o callback, repita sua pergunta para consu
 
 ### Feature flags com Flagsmith
 
-Use uma instância própria do Flagsmith. Para ligar a integração, configure
-`FLAGSMITH_ENABLED=true`, `FLAGSMITH_FLAGS_URL` com o endpoint interno
-`http://flagsmith/api/v1/flags/` e `FLAGSMITH_ENVIRONMENT_KEY` com a chave do
-ambiente. Configure em `OLLAMA_ALLOWED_MODELS` as tags exatas dos modelos
-já instalados no Ollama, separadas por vírgulas.
+Para ligar a integração, configure `FLAGSMITH_ENABLED=true` e informe em
+`FLAGSMITH_FLAGS_URL` o endpoint de flags acessível à aplicação.
+
+- Localmente, use o perfil do provedor (por exemplo, `ollama`) e informe a
+  chave de Homologação em `FLAGSMITH_HOMOLOGATION_ENVIRONMENT_KEY`.
+- No k3s, use `SPRING_PROFILES_ACTIVE=ollama,production` e o endpoint interno
+  `http://flagsmith/api/v1/flags/`. O perfil `production` usa a chave de
+  Production de `FLAGSMITH_PRODUCTION_ENVIRONMENT_KEY`, com fallback para
+  `FLAGSMITH_ENVIRONMENT_KEY` do Secret existente `ai-flagsmith`.
+
+Configure em `OLLAMA_ALLOWED_MODELS` as tags exatas dos modelos já instalados
+no Ollama, separadas por vírgulas.
 
 No painel, crie a flag `ollama_chat_model`, ative-a e salve a tag desejada.
 A aplicação consulta as flags a cada 30 segundos. Novas operações de chat
